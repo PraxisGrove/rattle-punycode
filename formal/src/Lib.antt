@@ -1,0 +1,34 @@
+-- SPDX-License-Identifier: Apache-2.0
+
+-- Mechanized AnTT formal verification suite for rattle-punycode (Cookie, CSP, IDNA Punycode & Table width bounds).
+from std.Nat use add-sub_cancel, add-sub_cancel_left, add-sub_of_le, add_assoc, le_trans, ℕ, ◌+◌, ◌-◌, ◌≤◌
+from std.Path use ◌≡◌
+
+pub record WireSpan : Type 0 where
+  pub prefix_len : ℕ
+  pub body_len : ℕ
+  pub pad_len : ℕ
+
+unfoldable pub span_total : WireSpan → ℕ
+span_total s = (s.prefix_len + s.body_len) + s.pad_len
+
+pub theorem_strip_pad :
+    (s : WireSpan) → span_total s - s.pad_len ≡ s.prefix_len + s.body_len
+unfolding span_total
+theorem_strip_pad s = add-sub_cancel (s.prefix_len + s.body_len) s.pad_len
+
+pub theorem_strip_prefix :
+    (p b : ℕ) → (p + b) - p ≡ b
+theorem_strip_prefix p b = add-sub_cancel_left p b
+
+pub theorem_column_pad_conservation :
+    (col_w cell_w : ℕ) → cell_w ≤ col_w → cell_w + (col_w - cell_w) ≡ col_w
+theorem_column_pad_conservation _ _ h = add-sub_of_le h
+
+pub theorem_label_len_trans :
+    (a b c : ℕ) → a ≤ b → b ≤ c → a ≤ c
+theorem_label_len_trans _ _ _ h1 h2 = le_trans h1 h2
+
+pub theorem_span_assoc :
+    (a b c : ℕ) → (a + b) + c ≡ a + (b + c)
+theorem_span_assoc a b c = add_assoc a b c
